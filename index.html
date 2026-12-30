@@ -46,7 +46,8 @@
   #panel h2:focus { outline:none; }
   #shot { aspect-ratio:16/9; border-radius:12px; overflow:hidden; display:grid; place-items:center; color:var(--hue);
     background:linear-gradient(160deg,color-mix(in srgb,var(--hue) 26%,#04101a),#04101a 75%); }
-  #shot img { width:100%; height:100%; object-fit:cover; display:block; }
+  #shot[hidden] { display:none; }
+  #shot img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
   #facts { margin-top:.9rem; color:color-mix(in srgb,var(--hue) 55%,var(--snow)); }
   #panel a, #panel .todo { display:inline-flex; align-items:center; min-height:44px; padding:.6rem 1.1rem; border-radius:12px; font-weight:500; text-decoration:none; }
   #panel a { background:var(--hue); color:#04101a; }
@@ -98,7 +99,7 @@
 
 <script>
 /* ============================================================
-   YOUR PROJECTS: replace the sample text below.
+   YOUR PROJECTS
    One entry per bell, left to right. Keep all nine entries.
      name   short project name
      text   what it does and who it is for, one or two sentences
@@ -106,19 +107,28 @@
      image  file name of a screenshot next to this page, e.g. 'shots/one.jpg'
      site   full link to the live project, e.g. 'https://...'
      code   full link to the source code
-   Leave image, site or code as '' and a labelled gap is shown.
+   Leave image, site or code as '' and it is hidden.
+     siteLabel  optional, replaces 'Open the site'
    ============================================================ */
-const SAMPLE = 'Sample text. Say what this project does and who it helps, in one or two plain sentences.';
 window.PROJECTS = [
-  { name: 'Project one',   text: SAMPLE, facts: 'Your role, tools, year', image: '', site: '', code: '' },
-  { name: 'Project two',   text: SAMPLE, facts: 'Your role, tools, year', image: '', site: '', code: '' },
-  { name: 'Project three', text: SAMPLE, facts: 'Your role, tools, year', image: '', site: '', code: '' },
-  { name: 'Project four',  text: SAMPLE, facts: 'Your role, tools, year', image: '', site: '', code: '' },
-  { name: 'Project five',  text: SAMPLE, facts: 'Your role, tools, year', image: '', site: '', code: '' },
-  { name: 'Project six',   text: SAMPLE, facts: 'Your role, tools, year', image: '', site: '', code: '' },
-  { name: 'Project seven', text: SAMPLE, facts: 'Your role, tools, year', image: '', site: '', code: '' },
-  { name: 'Project eight', text: SAMPLE, facts: 'Your role, tools, year', image: '', site: '', code: '' },
-  { name: 'Project nine',  text: SAMPLE, facts: 'Your role, tools, year', image: '', site: '', code: '' },
+  { name: "Queue Cure", text: "A live queue for small clinics. The receptionist, the waiting-room screen and the patient's phone stay in step, with no paper tokens.",
+    facts: "Node.js, Express, MongoDB, Socket.IO. 2026", image: "shots/queue.jpg", site: "https://queue-1-eg77.onrender.com", code: "https://github.com/Harini-vm/queue" },
+  { name: "Ghost Tutor", text: "A study tutor that answers only from your own notes and shows its source. If your notes don't cover it, it says so.",
+    facts: "TypeScript, runs in the browser. Built with Kiro. 2026", image: "shots/ghost.jpg", site: "https://ghost-tutor.vercel.app", code: "https://github.com/Harini-vm/ghost-tutor" },
+  { name: "Baton", text: "When someone leaves a project, Baton rebuilds what they knew from its code, documents and chat, and links every claim to its source.",
+    facts: "JavaScript, runs in the browser. Team FlyHigh. 2026", image: "shots/baton.jpg", site: "https://wcc137.vercel.app", code: "https://github.com/Harini-vm/WCC" },
+  { name: "Backstory", text: "When a Python script crashes, Backstory traces the bad value back to where it first went wrong.",
+    facts: "Python standard library only, 300 counted lines. 2026", image: "shots/backstory.jpg", site: "https://harini-vm.github.io/code-olympics/", code: "https://github.com/Harini-vm/code-olympics", siteLabel: "See a sample trace" },
+  { name: "Stand-In", text: "Helps disabled students find a new exam scribe when the timetable changes, by asking several scribe desks at once.",
+    facts: "Web app with an AI assistant. 2026", image: "shots/standin.jpg", site: "https://stand-in-scribes.vercel.app", code: "" },
+  { name: "Music Personality", text: "Turns your listening history into one of eight music personalities. It works with Last.fm or Spotify.",
+    facts: "Next.js, React, TypeScript, Tailwind CSS. 2026", image: "shots/music.jpg", site: "https://spotify-analyser-psi.vercel.app", code: "https://github.com/Harini-vm/spotify-analyser" },
+  { name: "Dog-Food", text: "A hackathon platform you can host yourself, with submissions, judging, public voting and signed results.",
+    facts: "Python, PostgreSQL, Docker. 2026", image: "shots/dogfood.jpg", site: "https://dogfoodblog.vercel.app", code: "https://github.com/Harini-vm/Dog-Food", siteLabel: "Read the write-up" },
+  { name: "Speed Demon", text: "Four small Rust programs built for speed. One summarises 3.1 million log lines, with a best run of 46 milliseconds.",
+    facts: "Rust, no dependencies. Team FlyHigh. 2026", image: "shots/speed.jpg", site: "https://speed-demon-writeup.vercel.app", code: "https://github.com/Harini-vm/speed-demon-harini", siteLabel: "Read the write-up" },
+  { name: "Total Check", text: "Adds up the marks on exam answer scripts again before results go out, so an adding mistake doesn't fail anyone.",
+    facts: "BharatGen Patram and 23 fixed rules. 2026", image: "", site: "", code: "https://github.com/Harini-vm/Bharatgen" },
 ];
 </script>
 <script type="module">
@@ -477,9 +487,9 @@ function openProject(i) {
   current = i; scrollAt = scrollY;
   panel.style.setProperty('--hue', '#' + bells[i].hue.clone().lerp(new THREE.Color(1, 1, 1), .22).getHexString());
   $('pTitle').textContent = name; $('pText').textContent = p.text || ''; $('facts').textContent = p.facts || '';
-  if (p.image) { const im = new Image(); im.src = p.image; im.alt = `Screenshot of ${name}`; $('shot').replaceChildren(im); } else $('shot').replaceChildren(make('span', 'Add a screenshot'));
-  $('links').replaceChildren(...[['site', 'Open the site', 'Add a site link'], ['code', 'View the code', 'Add a code link']].map(([k, yes, no]) => {
-    if (!/^https?:\/\//.test(p[k] || '')) return make('span', no, 'todo');
+  if (p.image) { const im = new Image(); im.src = p.image; im.alt = `Screenshot of ${name}`; $('shot').replaceChildren(im); } else $('shot').replaceChildren();
+  $('shot').hidden = !p.image;
+  $('links').replaceChildren(...[['site', p.siteLabel || 'Open the site'], ['code', 'View the code']].filter(([k]) => /^https?:\/\//.test(p[k] || '')).map(([k, yes]) => {
     const a = make('a', yes); a.href = p[k]; a.target = '_blank'; a.rel = 'noopener'; return a; }));
   panel.inert = false; panel.classList.add('open'); panel.scrollTop = 0; setTimeout(() => { if (current === i) $('pTitle').focus({ preventScroll: true }); }, 80); // once it is visible
 }
